@@ -12,10 +12,28 @@ personal, has unmaintained corners, and relies on a private encrypted submodule 
 
 ## Critical: this is not a normal git repo at `$HOME`
 
-`$HOME` (`/Users/andreas`) is the yadm **work tree**, but the git dir lives at
-`/Users/andreas/.local/share/yadm/repo.git`, not `$HOME/.git`. Plain `git status`/`git diff` run
-from `$HOME` will not work. The `yadm` CLI is not installed in this sandbox, so use plain `git`
-with explicit dir flags instead:
+The repo's yadm **work tree** is `/Users/andreas`, but the git dir lives at
+`/Users/andreas/.local/share/yadm/repo.git`, not at a `.git` inside the work tree. Plain `git
+status`/`git diff` run from `/Users/andreas` will not work without pointing git at that git dir
+explicitly.
+
+In sandboxes built from the `sbx-dotfiles-kit` mixin, the `yadm` CLI itself **is** installed —
+but this sandbox's `$HOME` env var is `/home/agent`, not `/Users/andreas`, and yadm always
+resolves its repo/work tree from `$HOME` (there is no `--git-dir`-style override flag). Bare
+`yadm status` therefore fails with `ERROR: Git repo does not exist`, even though the repo is
+right there. Fix it by overriding `HOME` just for the yadm invocation:
+
+```bash
+HOME=/Users/andreas yadm status
+HOME=/Users/andreas yadm diff -- .bashrc
+HOME=/Users/andreas yadm log --oneline -20
+HOME=/Users/andreas yadm add .config/nvim/lua/plugins/foo.lua
+HOME=/Users/andreas yadm commit
+```
+
+Check `command -v yadm` (or just try `yadm status`) before assuming which form you need — the kit
+is not present in every sandbox. Where `yadm` is unavailable, fall back to the manual
+`GIT_DIR`/`GIT_WORK_TREE` workaround instead:
 
 ```bash
 export GIT_DIR=/Users/andreas/.local/share/yadm/repo.git
@@ -28,9 +46,7 @@ git commit
 ```
 
 (This mirrors the repo's own `yvim` alias in `.bashrc`, which does the same trick to let Vim edit
-tracked dotfiles directly.) On a machine where `yadm` *is* installed, the equivalent commands are
-`yadm status`, `yadm diff`, `yadm add`, `yadm commit`, `yadm log`. Prefer the explicit `git
---git-dir/--work-tree` form here since `yadm` isn't on PATH in this environment.
+tracked dotfiles directly.)
 
 Because the work tree is the whole home directory, be careful with broad operations
 (`git add -A`, `git clean`) — they operate over all of `$HOME`, most of which is untracked and
@@ -179,3 +195,7 @@ There is no build/test suite in the traditional sense — this is a config repo.
 change" generally means: the shell files still parse/lint cleanly, Neovim starts without error
 (`nvim --headless +qa` is a quick smoke test), and — for anything host/OS-specific — the correct
 `##`-suffixed variant was edited.
+
+In a sandbox built with the `sbx-dotfiles-kit` mixin (`~/Documents/git_projects/sbx-dotfiles-kit`),
+`yadm`, `git`, `gnupg`, `shellcheck`, `shfmt`, `stylua`, and `vale` are all pre-installed — check
+`command -v <tool>` rather than assuming any of them are missing.
