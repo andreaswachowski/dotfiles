@@ -1,3 +1,5 @@
 # vi: filetype=gitconfig
 [credential]
 	helper = oskeychain
+[gpg]
+	program = /opt/homebrew/bin/gpg
