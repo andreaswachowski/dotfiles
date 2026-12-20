@@ -13,6 +13,8 @@
 --  the `settings` field of the server config. You must look up that documentation yourself.
 --  If you want to override the default filetypes that your language server will attach to you can
 --  define the property 'filetypes' to the map in question.
+--
+--  It is merged over nvim-lspconfig's defaults, see `:help lsp-config`.
 
 local servers = {
   'ansiblels',
@@ -38,42 +40,14 @@ require('neodev').setup({
   library = { plugins = { 'nvim-dap-ui' }, types = true },
 })
 
--- Ensure the servers above are installed
-local mason_lspconfig = require('mason-lspconfig')
+-- Customize the servers. Must happen before mason-lspconfig enables them.
+for _, server in ipairs(servers) do
+  local ok, opts = pcall(require, 'lsp.settings.' .. server)
+  if ok then vim.lsp.config(server, opts) end
+end
 
-mason_lspconfig.setup({
+-- Ensure the servers above are installed. mason-lspconfig automatically
+-- enables (vim.lsp.enable()) all servers installed via Mason.
+require('mason-lspconfig').setup({
   ensure_installed = servers,
 })
-
-local default_handler = function(server)
-  require('lspconfig')[server].setup({
-    capabilities = require('lsp.handlers').capabilities,
-    on_attach = require('lsp.handlers').on_attach,
-    filetypes = (servers[server] or {}).filetypes,
-  })
-end
-
-local lsp_handlers = {
-  default_handler,
-}
-
-local build_lsp_configs = function()
-  for _, server in pairs(servers) do
-    local opts = {
-      on_attach = require('lsp.handlers').on_attach,
-      capabilities = require('lsp.handlers').capabilities,
-    }
-
-    server = vim.split(server, '@')[1]
-
-    local require_ok, conf_opts = pcall(require, 'lsp.settings.' .. server)
-    if require_ok then
-      opts = vim.tbl_deep_extend('force', conf_opts, opts)
-      local new_handler = function() require('lspconfig')[server].setup(opts) end
-      lsp_handlers = vim.tbl_deep_extend('force', lsp_handlers, { [server] = new_handler })
-    end
-  end
-  return lsp_handlers
-end
-
-mason_lspconfig.setup(build_lsp_configs())

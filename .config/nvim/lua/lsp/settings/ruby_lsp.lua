@@ -8,7 +8,7 @@ local function add_ruby_deps_command(client, bufnr)
 
     local showAll = opts.args == 'all'
 
-    client.request('rubyLsp/workspace/dependencies', params, function(error, result)
+    client:request('rubyLsp/workspace/dependencies', params, function(error, result)
       if error then
         print('Error showing deps: ' .. error)
         return
@@ -36,11 +36,6 @@ return {
   -- Debug with "lua =vim.lsp.get_clients()[1].config.init_options"
   init_options = { formatter = 'rubocop' },
   cmd = { 'mise', 'exec', '--', 'ruby-lsp' },
-  -- We want both the diagnostics (for the code actions)
-  -- and the keyboard shortcuts from the general setup,
-  -- so combine them into one function
-  on_attach = function(client, bufnr)
-    add_ruby_deps_command(client, bufnr)
-    require('lsp.handlers').on_attach(client, bufnr)
-  end,
+  -- The general keyboard shortcuts are set in lsp/handlers.lua (LspAttach)
+  on_attach = add_ruby_deps_command,
 }

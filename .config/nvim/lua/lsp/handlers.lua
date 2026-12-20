@@ -1,12 +1,5 @@
 local M = {}
 
-local status_cmp_ok, cmp_nvim_lsp = pcall(require, 'cmp_nvim_lsp')
-if not status_cmp_ok then return end
-
--- nvim-cmp supports additional completion capabilities, so broadcast that to servers
-M.capabilities = vim.lsp.protocol.make_client_capabilities()
-M.capabilities = cmp_nvim_lsp.default_capabilities(M.capabilities)
-
 M.setup = function()
   local config = {
     virtual_text = false, -- use trouble instead, or [d, ]d keymap
@@ -44,11 +37,24 @@ M.setup = function()
   }
 
   vim.diagnostic.config(config)
+
+  -- nvim-cmp supports additional completion capabilities, so broadcast that to servers
+  local status_cmp_ok, cmp_nvim_lsp = pcall(require, 'cmp_nvim_lsp')
+  if status_cmp_ok then
+    vim.lsp.config('*', { capabilities = cmp_nvim_lsp.default_capabilities() })
+  end
+
+  -- An autocommand instead of on_attach in vim.lsp.config('*'), because the
+  -- latter is overridden by servers which define their own on_attach.
+  vim.api.nvim_create_autocmd('LspAttach', {
+    group = vim.api.nvim_create_augroup('aw_lsp_attach', { clear = true }),
+    callback = function(args) M.on_attach(args.buf) end,
+  })
 end
 
 -- [[ Configure LSP ]]
 --  This function gets run when an LSP connects to a particular buffer.
-M.on_attach = function(_, bufnr)
+M.on_attach = function(bufnr)
   -- NOTE: Remember that lua is a real programming language, and as such it is possible
   -- to define small helper and utility functions so you don't have to repeat yourself
   -- many times.
