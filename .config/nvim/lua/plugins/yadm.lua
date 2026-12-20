@@ -1,6 +1,6 @@
 return {
-  -- previously robstumborg/yadm.nvim, but that was taken offline
-  'takinoy/yadm.nvim',
+  -- previously robstumborg/yadm.nvim, but that was taken offline, then takinoy/yadm.nvim
+  'cedryc/yadm.nvim',
   dependencies = {
     'tpope/vim-fugitive',
   },
