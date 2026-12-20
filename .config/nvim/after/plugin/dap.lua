@@ -10,15 +10,17 @@ dap.listeners.after.event_initialized['dapui_config'] = function() dapui.open() 
 dap.listeners.after.event_terminated['dapui_config'] = function() dapui.close() end
 dap.listeners.after.event_exited['dapui_config'] = function() dapui.close() end
 
--- https://github.com/mfussenegger/nvim-dap/wiki/Debug-Adapter-installation#ccrust-via-lldb-vscode
+-- https://codeberg.org/mfussenegger/nvim-dap/wiki/Debug-Adapter-installation
+-- LLVM 18 renamed lldb-vscode to lldb-dap
+local lldb_dap = vim.fn.exepath('lldb-dap')
 dap.adapters.lldb = {
   type = 'executable',
-  command = '/opt/homebrew/bin/lldb-vscode',
+  command = lldb_dap ~= '' and lldb_dap or '/opt/homebrew/bin/lldb-vscode',
   name = 'lldb',
 }
 dap.configurations.cpp = {
   {
-    -- https://github.com/llvm/llvm-project/tree/main/lldb/tools/lldb-vscode#configurations
+    -- https://github.com/llvm/llvm-project/tree/main/lldb/tools/lldb-dap#configurations
     name = 'Launch',
     type = 'lldb',
     request = 'launch',
