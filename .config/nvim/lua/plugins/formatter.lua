@@ -2,6 +2,7 @@ return {
   'mhartington/formatter.nvim',
   config = function()
     local formatter = require('formatter')
+    local util = require('formatter.util')
     formatter.setup({
       filetype = {
         -- Install cmake-format to the project with
@@ -23,7 +24,14 @@ return {
             if content:find('-- noformat') then return nil end
             return {
               exe = 'stylua',
-              args = { '-' },
+              -- Find the stylua config relative to the file, not just in the cwd
+              args = {
+                '--search-parent-directories',
+                '--stdin-filepath',
+                util.escape_path(util.get_current_buffer_file_path()),
+                '--',
+                '-',
+              },
               stdin = true,
             }
           end,
