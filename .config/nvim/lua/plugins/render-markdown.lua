@@ -1,7 +1,6 @@
 return {
   'MeanderingProgrammer/render-markdown.nvim',
-  after = { 'nvim-treesitter' },
-  requires = { 'nvim-mini/mini.nvim', opt = true },
+  dependencies = { 'nvim-treesitter/nvim-treesitter' },
   opts = {
     heading = {
       enabled = false,

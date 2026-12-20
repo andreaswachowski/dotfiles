@@ -10,7 +10,7 @@ else
 end
 
 return {
-  'yetone/avante.nvim',
+  'avante-corp/avante.nvim',
   enabled = is_enabled,
   build = vim.fn.has('win32') ~= 0
       and 'powershell -ExecutionPolicy Bypass -File Build.ps1 -BuildFromSource false'
@@ -23,6 +23,9 @@ return {
     instructions_file = 'avante.md',
     provider = providerconfig.provider,
     providers = providerconfig.providers,
+    selector = {
+      provider = 'telescope',
+    },
     behaviour = {
       auto_suggestions = false, -- Experimental stage
       auto_set_highlight_group = true,
@@ -31,23 +34,20 @@ return {
       support_paste_from_clipboard = false,
       minimize_diff = true, -- Whether to remove unchanged lines when applying a code block
       enable_token_counting = true, -- Whether to enable token counting. Default to true.
+      show_token_usage = true, -- Show per-turn token usage summaries
+      auto_approve_tool_permissions = false, -- Prompt before the agent runs any tool
     },
-    auto_suggestions_provider = nil,
     windows = {
       width = 40,
     },
   },
   dependencies = {
-    'nvim-treesitter/nvim-treesitter',
-    'stevearc/dressing.nvim',
-    'nvim-lua/plenary.nvim',
     'MunifTanjim/nui.nvim',
+    { 'ColinKennedy/mega.cmdparse', dependencies = { 'ColinKennedy/mega.logging' } },
     --- The below dependencies are optional,
-    'echasnovski/mini.pick', -- for file_selector provider mini.pick
-    'nvim-telescope/telescope.nvim', -- for file_selector provider telescope
+    'nvim-telescope/telescope.nvim', -- for selector provider telescope
     'hrsh7th/nvim-cmp', -- autocompletion for avante commands and mentions
-    'ibhagwan/fzf-lua', -- for file_selector provider fzf
-    'nvim-tree/nvim-web-devicons', -- or echasnovski/mini.icons
+    'nvim-tree/nvim-web-devicons', -- or nvim-mini/mini.icons
     {
       -- support for image pasting
       'HakonHarnes/img-clip.nvim',
@@ -69,7 +69,10 @@ return {
       -- Make sure to set this up properly if you have lazy=true
       'MeanderingProgrammer/render-markdown.nvim',
       opts = {
-        file_types = { 'markdown', 'Avante' },
+        file_types = {
+          'markdown',
+          'markdown.Avante', -- until https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/715 is fixed
+        },
       },
       ft = { 'markdown', 'Avante' },
     },
