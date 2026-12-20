@@ -4,7 +4,6 @@ local telescope = require('telescope')
 local lga_actions = require('telescope-live-grep-args.actions')
 
 telescope.setup({
-  config = function() require('telescope').load_extension('live_grep_args') end,
   defaults = {
     mappings = {
       i = {
@@ -44,7 +43,8 @@ telescope.setup({
 })
 
 -- Enable telescope fzf native, if installed
-pcall(require('telescope').load_extension, 'fzf')
+pcall(telescope.load_extension, 'fzf')
+telescope.load_extension('live_grep_args')
 
 -- See `:help telescope.builtin`
 -- stylua: ignore start
