@@ -1,6 +1,6 @@
--- https://github.com/echasnovski/mini.align
+-- https://github.com/nvim-mini/mini.align
 return {
-  'echasnovski/mini.align',
+  'nvim-mini/mini.align',
   version = false,
   config = function() require('mini.align').setup() end,
 }
