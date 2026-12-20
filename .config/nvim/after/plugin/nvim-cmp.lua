@@ -33,12 +33,14 @@ cmp.setup({
   --   max_item_count
   --   ...?
   sources = {
-    { name = 'nvim_lua' },
-    { name = 'nvim_lsp' },
-    { name = 'path' },
-    { name = 'luasnip' },
-    { name = 'orgmode' },
-    { name = 'buffer', keyword_length = 5 },
+    -- group 0: skip the LuaLS completions when lazydev has some (require paths)
+    { name = 'lazydev', group_index = 0 },
+    { name = 'nvim_lua', group_index = 1 },
+    { name = 'nvim_lsp', group_index = 1 },
+    { name = 'path', group_index = 1 },
+    { name = 'luasnip', group_index = 1 },
+    { name = 'orgmode', group_index = 1 },
+    { name = 'buffer', group_index = 1, keyword_length = 5 },
   },
   ---@diagnostic disable-next-line: missing-fields
   formatting = {

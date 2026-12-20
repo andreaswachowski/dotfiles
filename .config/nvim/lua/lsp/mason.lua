@@ -35,11 +35,6 @@ local servers = {
   'yamlls',
 }
 
--- Setup neovim lua configuration
-require('neodev').setup({
-  library = { plugins = { 'nvim-dap-ui' }, types = true },
-})
-
 -- Customize the servers. Must happen before mason-lspconfig enables them.
 for _, server in ipairs(servers) do
   local ok, opts = pcall(require, 'lsp.settings.' .. server)
