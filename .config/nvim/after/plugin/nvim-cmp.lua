@@ -35,7 +35,6 @@ cmp.setup({
   sources = {
     { name = 'nvim_lua' },
     { name = 'nvim_lsp' },
-    { name = 'orgmode' },
     { name = 'path' },
     { name = 'luasnip' },
     { name = 'orgmode' },
@@ -43,14 +42,14 @@ cmp.setup({
   },
   ---@diagnostic disable-next-line: missing-fields
   formatting = {
+    fields = { 'abbr', 'icon', 'kind', 'menu' },
     format = lspkind.cmp_format({
-      with_text = true,
       menu = {
         buffer = '[buf]',
         nvim_lsp = '[LSP]',
         nvim_lua = '[api]',
         path = '[path]',
-        lusanip = '[snip]',
+        luasnip = '[snip]',
         orgmode = '[Org]',
         ['vim-dadbod-completion'] = '[DB]',
       },
