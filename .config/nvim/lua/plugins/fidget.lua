@@ -2,7 +2,7 @@
 -- NOTE: `opts = {}` is the same as calling `require('fidget').setup({})`
 return {
   'j-hui/fidget.nvim',
-  tag = 'legacy',
+  version = '*',
   event = 'LspAttach',
   opts = {},
 }
