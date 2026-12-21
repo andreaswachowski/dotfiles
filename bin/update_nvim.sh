@@ -22,7 +22,7 @@ trap finish EXIT INT TERM
 
 echo Before update:
 ls -l ~/local/"$DIRECTORY"/bin/nvim
-nvim --version
+~/local/"$DIRECTORY"/bin/nvim --version
 
 cd ~/local || exit 1
 
@@ -38,5 +38,5 @@ tar zxf "$FILENAME"
 
 echo After update:
 ls -l ~/local/"$DIRECTORY"/bin/nvim
-nvim --version
+~/local/"$DIRECTORY"/bin/nvim --version
 cd - || exit 1
