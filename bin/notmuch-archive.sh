@@ -47,6 +47,7 @@ add_trashed_flag() {
 }
 
 count=0
+archived_files=()
 while IFS= read -r file; do
   [[ -f "$file" ]] || continue
   [[ "$(basename "$file")" == *:2,*T ]] && continue
@@ -70,8 +71,9 @@ while IFS= read -r file; do
   else
     mmkdir "$archive_dir"
     tmp_file="$archive_dir/tmp/$dest_name"
-    cp -- "$file" "$tmp_file"
+    cp -p -- "$file" "$tmp_file"
     mv -- "$tmp_file" "$archive_dir/cur/$dest_name"
+    archived_files+=("$archive_dir/cur/$dest_name")
     add_trashed_flag "$file"
   fi
   ((count++)) || true
@@ -81,6 +83,15 @@ if ((count > 0)); then
   if $DRY_RUN; then
     echo "Would archive $count message(s) (dry run — no changes made)."
   else
+    # Stamp each copy with the arrival time from its own headers. mbsync keeps
+    # a Maildir message's arrival date in the file's mtime and (with
+    # "CopyArrivalDate yes") sends it as the APPEND date, so this is what makes
+    # the server's INTERNALDATE — and mailbox.org's print preview — show when
+    # the mail arrived rather than when it was archived or downloaded.
+    if ((${#archived_files[@]} > 0)); then
+      set-arrival-mtime.py --quiet "${archived_files[@]}" ||
+        echo "Warning: set-arrival-mtime.py failed — dates may be off" >&2
+    fi
     echo "Archived $count message(s); syncing..."
     mbsync mailbox
     notmuch new

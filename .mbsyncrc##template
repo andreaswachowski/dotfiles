@@ -19,6 +19,9 @@ Flatten .
 Channel mailbox
 Far :mailbox-org-remote:
 Near :mailbox-org-local:
+# Propagate the arrival date (IMAP INTERNALDATE <-> Maildir file mtime) instead
+# of letting the server stamp re-uploaded messages with the upload time.
+CopyArrivalDate yes
 Create Both
 Remove Near
 Expunge Both
